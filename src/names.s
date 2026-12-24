@@ -1,0 +1,31 @@
+; The last line of the picture on each machine.
+
+.section names
+.org $1000
+name_zx81::     .byte " SINCLAIR ZX81 - Z80 "
+name_spectrum:: .byte "  ZX SPECTRUM - Z80  "
+name_vz200::    .byte "     VZ200 - Z80     "
+name_trs80::    .byte "    TRS-80 - Z80     "
+name_aquarius:: .byte "   AQUARIUS - Z80    "
+name_coleco::   .byte " COLECOVISION - Z80  "
+name_sms::      .byte " MASTER SYSTEM - Z80 "
+name_m5::       .byte "    SORD M5 - Z80    "
+name_mtx::      .byte " MEMOTECH MTX - Z80  "
+name_c64::      .byte " COMMODORE 64 - 6510 "
+name_vic20::    .byte "    VIC-20 - 6502    "
+name_plus4::    .byte "    PLUS 4 - 7501    "
+name_atari::    .byte "  ATARI 800 - 6502   "
+name_apple2e::  .byte "   APPLE II - 6502   "
+name_bbc::      .byte "  BBC MICRO - 6502   "
+name_mc10::     .byte " TANDY MC-10 - 6803  "
+name_coco::     .byte "COCO OR DRAGON - 6809"
+name_vectrex::  .byte "   VECTREX - 6809    "
+name_mo5::      .byte "  THOMSON MO5 - 6809 "
+name_pc::       .byte "    IBM PC - 8088    "
+name_bk0010::   .byte " BK-0010 - K1801VM1  "
+name_ti99::     .byte "  TI-99 4A - TMS9900 "
+name_amiga::    .byte "    AMIGA - 68000    "
+name_ql::       .byte " SINCLAIR QL - 68008 "
+name_comx35::   .byte "  COMX-35 - CDP1802  "
+name_vt102::    .byte "  DEC VT102 - 8085   "
+names_end::

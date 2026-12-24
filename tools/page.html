@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rosetta ROM</title>
+<meta name="description" content="One 8KB ROM image that boots on 40 machines
+with twelve families of CPU.">
+<style>
+:root {
+  --bg: #f6f5f1; --ink: #1d2622; --soft: #5d6a63; --line: #d5d6ce;
+  --panel: #ffffff; --jump: #17613f; --jump-ink: #ffffff;
+  --harmless: #e6e8e0; --value: #fbe9c6; --value-ink: #5a4310;
+  --hot: #b3261e; --empty: #e4e5dd;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121614; --ink: #e4e9e5; --soft: #98a59d; --line: #2c3430;
+    --panel: #1a201d; --jump: #3c9a6b; --jump-ink: #06130c;
+    --harmless: #28302c; --value: #453716; --value-ink: #f3dda5;
+    --hot: #ff7a6e; --empty: #1e2521;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 system-ui, sans-serif;
+}
+main { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+h1 { font-size: 32px; line-height: 1.15; margin: 0 0 8px; }
+h2 { font-size: 20px; margin: 44px 0 6px; }
+p { margin: 0 0 12px; max-width: 68ch; }
+a { color: var(--jump); }
+.soft { color: var(--soft); }
+code, .mono { font-family: ui-monospace, Menlo, Consolas, monospace; }
+
+.scroll { overflow-x: auto; }
+table.views { border-collapse: separate; border-spacing: 2px; width: 100%;
+  min-width: 900px; table-layout: fixed; }
+table.views th { text-align: left; font-weight: 600; }
+table.views tr > :first-child { width: 84px; }
+table.views td, table.views thead th {
+  font: 12px/1.3 ui-monospace, Menlo, Consolas, monospace;
+  text-align: center; padding: 6px 1px; overflow: hidden;
+}
+table.views thead td { background: var(--ink); color: var(--bg);
+  font-size: 14px; }
+.jump { background: var(--jump); color: var(--jump-ink); }
+.harmless { background: var(--harmless); }
+.value { background: var(--value); color: var(--value-ink); }
+.skip { color: var(--soft); }
+.key { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px;
+  margin: 8px 0 0; padding: 0; list-style: none; }
+.key span { display: inline-block; width: 14px; height: 14px;
+  vertical-align: -2px; margin-right: 6px; border: 1px solid var(--line); }
+
+.families { display: grid; gap: 4px 14px; margin: 14px 0 18px;
+  grid-template-columns: max-content 1fr; align-items: baseline; }
+.families b { font-size: 14px; }
+.families div { display: flex; flex-wrap: wrap; gap: 4px; }
+button {
+  font: inherit; font-size: 14px; color: var(--ink); cursor: pointer;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 4px; padding: 3px 9px;
+}
+button:hover { border-color: var(--jump); }
+button[aria-pressed="true"] { background: var(--jump);
+  color: var(--jump-ink); border-color: var(--jump); }
+button:focus-visible, canvas:focus-visible {
+  outline: 2px solid var(--hot); outline-offset: 2px; }
+
+.explore { display: grid; gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 320px; }
+.explore canvas { width: 100%; display: block; cursor: crosshair; }
+aside img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain;
+  background: #000; display: block; image-rendering: pixelated; }
+aside h3 { margin: 12px 0 2px; font-size: 18px; }
+#byte { margin-top: 14px; min-height: 9em; font-size: 14px; }
+#byte ul { margin: 4px 0 0; padding: 0; list-style: none; }
+#byte li { display: grid; grid-template-columns: 78px 1fr; gap: 8px; }
+.shots { display: grid; gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+.shots button { padding: 0; border-radius: 0; text-align: left;
+  background: none; border: 0; }
+.shots img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain;
+  background: #000; display: block; image-rendering: pixelated; }
+.shots span { display: block; padding: 5px 0; font-size: 14px; }
+@media (max-width: 860px) {
+  .explore { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Rosetta ROM</h1>
+  <p id="lead"></p>
+  <p class="soft">They share one picture, one tune and one font, all stored
+  once. The Vectrex draws its tree as vectors instead.</p>
+  <p><a href="https://github.com/piersfinlayson/rosetta-rom">Source and
+  instructions on GitHub</a></p>
+
+  <div id="views"></div>
+  <ul class="key">
+    <li><span class="jump"></span>a jump or start address</li>
+    <li><span class="harmless"></span>an instruction with no useful effect</li>
+    <li><span class="value"></span>a value</li>
+    <li><span></span>never read as code</li>
+  </ul>
+
+  <h2>All 8192 bytes</h2>
+  <p>Each square is a byte. The stronger its shade, the more CPU families read
+  it. Pick a machine to see the bytes it reads.</p>
+  <div class="families" id="families"></div>
+  <div class="explore">
+    <canvas id="map" tabindex="0" aria-label="Map of the ROM. Use the arrow
+      keys to move between bytes."></canvas>
+    <aside>
+      <img id="shot" alt="">
+      <h3 id="title"></h3>
+      <div class="soft" id="facts"></div>
+      <div id="byte" aria-live="polite"></div>
+    </aside>
+  </div>
+  <p class="soft" style="margin-top:14px">Reads were recorded in MAME over the
+  first four seconds. The tune is longer than that so its last notes appear
+  unread.</p>
+
+  <h2>Every machine</h2>
+  <p>MAME snapshots. Machines with their own character ROM show the test
+  suite's stand-in for it.</p>
+  <div class="shots" id="shots"></div>
+</main>
+<script>
+const DATA = /*DATA*/null;
+const COLS = 128, ROWS = 64, SIZE = 8192;
+const $ = id => document.getElementById(id);
+const hex = (n, w) => n.toString(16).toUpperCase().padStart(w, "0");
+const bytes = Uint8Array.from(DATA.image.match(/../g), h => parseInt(h, 16));
+const families = [...new Set(DATA.machines.map(m => m.family))];
+
+const readers = Array.from({ length: SIZE }, () => new Set());
+for (const m of DATA.machines) {
+  for (let i = 0; i < SIZE; i++) {
+    if (m.reads[i] === "1") readers[i].add(m.family);
+  }
+}
+const lines = Array.from({ length: SIZE }, () => []);
+for (const [at, length, section, , text] of DATA.listing) {
+  for (let i = at; i < at + length; i++) lines[i].push([section, text]);
+}
+
+$("lead").textContent = `One 8KB ROM image that boots on ` +
+  `${DATA.machines.length + 1} machines with ${families.length} families of ` +
+  `CPU, from a ZX81 to an Amiga. One of them is a 1541 disk drive, which ` +
+  `flashes the tune on its light.`;
+
+function element(tag, props = {}, ...children) {
+  const e = Object.assign(document.createElement(tag), props);
+  e.append(...children);
+  return e;
+}
+
+for (const view of DATA.views) {
+  $("views").append(element("h2", { textContent: view.title }));
+  const head = element("tr", {}, element("th", { textContent: "Offset" }));
+  const values = element("tr", {}, element("th", { textContent: "Byte" }));
+  for (let i = view.at; i < view.at + 16; i++) {
+    head.append(element("th", { textContent: hex(i, 4), scope: "col" }));
+    values.append(element("td", { textContent: hex(bytes[i], 2) }));
+  }
+  const body = element("tbody");
+  for (const [cpu, spans] of view.rows) {
+    const row = element("tr", {},
+      element("th", { textContent: cpu, scope: "row" }));
+    for (const [length, text, kind] of spans) {
+      row.append(element("td", { colSpan: length, className: kind,
+        textContent: text }));
+    }
+    body.append(row);
+  }
+  $("views").append(element("div", { className: "scroll" },
+    element("table", { className: "views" },
+      element("thead", {}, head, values), body)));
+}
+
+let machine = null, cursor = 0;
+const canvas = $("map"), ctx = canvas.getContext("2d");
+
+function mix(a, b, t) {
+  const p = c => c.match(/\w\w/g).map(h => parseInt(h, 16));
+  const [x, y] = [p(a), p(b)];
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join()})`;
+}
+
+function draw() {
+  const css = getComputedStyle(document.documentElement);
+  const colour = name => css.getPropertyValue(name).trim();
+  const [empty, ink, jump] = [colour("--empty"), colour("--ink"),
+    colour("--jump")];
+  const scale = window.devicePixelRatio || 1;
+  const cell = canvas.clientWidth / COLS;
+  canvas.style.height = `${cell * ROWS}px`;
+  canvas.width = canvas.clientWidth * scale;
+  canvas.height = cell * ROWS * scale;
+  ctx.scale(scale, scale);
+  const gap = cell > 5 ? 1 : 0.5;
+  for (let i = 0; i < SIZE; i++) {
+    const n = readers[i].size;
+    if (machine) {
+      ctx.fillStyle = machine.reads[i] === "1" ? jump
+        : mix(empty, ink, n ? 0.12 : 0);
+    } else {
+      ctx.fillStyle = n ? mix(empty, ink, 0.2 + 0.8 * n / families.length)
+        : empty;
+    }
+    ctx.fillRect(i % COLS * cell, Math.floor(i / COLS) * cell,
+      cell - gap, cell - gap);
+  }
+  ctx.strokeStyle = colour("--hot");
+  ctx.lineWidth = 2;
+  ctx.strokeRect(cursor % COLS * cell - 1, Math.floor(cursor / COLS) * cell - 1,
+    cell + 1, cell + 1);
+}
+
+function showByte() {
+  const list = element("ul");
+  for (const [section, text] of lines[cursor]) {
+    list.append(element("li", {},
+      element("span", { className: "soft", textContent: section }),
+      element("code", { textContent: text })));
+  }
+  const names = DATA.machines.filter(m => m.reads[cursor] === "1")
+    .map(m => m.title);
+  const who = names.length > 6
+    ? `Read by ${names.length} machines with ` +
+      `${readers[cursor].size} families of CPU.`
+    : names.length ? `Read by ${names.join(", ")}.` : "Not read.";
+  $("byte").replaceChildren(
+    element("div", { className: "mono",
+      textContent: `Offset ${hex(cursor, 4)}  value ${hex(bytes[cursor], 2)}` }),
+    element("div", { textContent: who }), list);
+}
+
+function choose(m, toggle) {
+  machine = toggle && machine === m ? null : m;
+  const show = machine || DATA.machines.find(x => x.id === "c64");
+  $("shot").src = `data:image/png;base64,${show.shot}`;
+  $("shot").alt = `Christmas tree drawn by the ${show.title}`;
+  $("title").textContent = show.title;
+  const count = show.reads.split("1").length - 1;
+  $("facts").textContent =
+    `${show.cpu}. ${show.seen[0].toUpperCase()}${show.seen.slice(1)}. ` +
+    `Reads ${count} bytes.`;
+  for (const b of document.querySelectorAll("[data-id]")) {
+    b.setAttribute("aria-pressed", machine?.id === b.dataset.id);
+  }
+  draw();
+}
+
+for (const family of families) {
+  const row = element("div");
+  for (const m of DATA.machines.filter(x => x.family === family)) {
+    const b = element("button", { textContent: m.title, type: "button",
+      onclick: () => choose(m, true) });
+    b.dataset.id = m.id;
+    row.append(b);
+  }
+  $("families").append(element("b", { textContent: family }), row);
+}
+for (const m of DATA.machines) {
+  $("shots").append(element("button", { type: "button",
+    onclick: () => { choose(m); $("families").scrollIntoView(); } },
+    element("img", { src: `data:image/png;base64,${m.shot}`, alt: "" }),
+    element("span", { textContent: m.title })));
+}
+
+function move(to) {
+  cursor = Math.max(0, Math.min(SIZE - 1, to));
+  draw();
+  showByte();
+}
+canvas.addEventListener("pointermove", e => {
+  const cell = canvas.clientWidth / COLS;
+  const x = Math.min(COLS - 1, Math.max(0, Math.floor(e.offsetX / cell)));
+  const y = Math.min(ROWS - 1, Math.max(0, Math.floor(e.offsetY / cell)));
+  if (y * COLS + x !== cursor) move(y * COLS + x);
+});
+canvas.addEventListener("keydown", e => {
+  const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -COLS,
+    ArrowDown: COLS }[e.key];
+  if (step) { e.preventDefault(); move(cursor + step); }
+});
+window.addEventListener("resize", draw);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", draw);
+choose(null);
+showByte();
+</script>
+</body>
+</html>
