@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boot build/rosetta.bin on machines in MAME and take a snapshot of each.
+"""Boot build/rosetta_xmas.bin on machines in MAME and take a snapshot of each.
 
 usage: run.py [machine ...]"""
 import os
@@ -13,7 +13,7 @@ from machines import MACHINES, reset_address
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build" / "test"
-IMAGE = (ROOT / "build" / "rosetta.bin").read_bytes()
+IMAGE = (ROOT / "build" / "rosetta_xmas.bin").read_bytes()
 # Without this SDL starts the real display and macOS switches Space, even with
 # -video none.
 ENV = {**os.environ, "SDL_VIDEODRIVER": "dummy"}
@@ -87,6 +87,7 @@ def run(name, wav=False):
         args = [*args, "-wavwrite", str(work / "sound.wav")]
     log = mame(m["system"], work, 12, "snap.lua", args,
                {"SNAP_CPU": first_cpu(listxml(m["system"])),
+                "SNAP_POKE": m.get("poke", ""),
                 "SNAP_RESET": str(reset_address(name))})
     shots = list(work.glob("*.png"))
     restarts = re.search(r"^RESTARTS (\d+)", log, re.M)

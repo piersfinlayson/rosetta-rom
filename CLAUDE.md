@@ -7,7 +7,7 @@ and supply the message.
 
 ## What a change involves
 
-1. Run `make image`. It updates `rosetta.bin`, which is in the repository.
+1. Run `make image`. It updates `rosetta_xmas.bin`, which is in the repository.
 2. Run `make test`. It requires MAME and `ROSETTA_DUMPS`, described in
    `README.md`.
 3. Run `make publish SITE=<path>`, where the path is a checkout of
@@ -23,6 +23,9 @@ If `src/header.s` changes, or a routine it jumps to moves, update `VIEWS` in
 Adding a machine means an entry in `MACHINES` and `ABOUT` in
 `test/machines.py`, in `MAPPED` if it isn't at 0-1FFF, and in the table and the
 machine count in `README.md` and `tools/page.html`.
+
+A push runs `.github/workflows/ci.yml`, which builds the image on Linux and runs
+the tests on macOS.
 
 ## Tests
 

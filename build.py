@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assemble src/ into build/rosetta.bin and the 512KB Amiga image."""
+"""Assemble src/ into build/rosetta_xmas.bin and the 512KB Amiga image."""
 import json
 import sys
 from pathlib import Path
@@ -26,9 +26,9 @@ def main():
     out = ROOT / "build"
     out.mkdir(exist_ok=True)
     rom = bytes(b or 0 for b in image)
-    (out / "rosetta.bin").write_bytes(rom)
+    (out / "rosetta_xmas.bin").write_bytes(rom)
     start = 0xFC0000 + a.symbols["m68k:amiga.high"][1]
-    (out / "rosetta_amiga_512k.bin").write_bytes(amiga(rom, start))
+    (out / "rosetta_xmas_amiga_512k.bin").write_bytes(amiga(rom, start))
     (out / "listing.json").write_text(json.dumps(a.listing))
     free, run = [], 0
     for i, b in enumerate(image + [0]):

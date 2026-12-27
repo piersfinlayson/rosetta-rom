@@ -27,6 +27,8 @@ mos6502_start::
     cld
     ldx #$FF
     txs
+    lda #$10            ; the BBC Master's main memory and I/O. Undefined at
+    sta $FE34           ; power-on, and the probes read I/O
     ldx #0
 .probe:
     lda probes, x
@@ -674,8 +676,13 @@ bbc:
     lda #$30
     ldy #$50
     jsr clear
-    lda #$0F
-    sta $FE42
+    ldx #$0F
+    lda $FE34
+    cmp #$10            ; only the Master reads back what was written
+    bne .port
+    ldx #$CF            ; its clock chip shares the sound bus. Bits 6 and 7
+.port:                  ; low disable it
+    stx $FE42
     lda #$FF
     sta $FE43
     ldx #$0F            ; the speech chip and keyboard share the sound bus

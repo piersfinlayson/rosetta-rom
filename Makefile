@@ -5,10 +5,13 @@ rom:
 
 # Update the copy of the image that is in the repository.
 image: rom
-	cp build/rosetta.bin rosetta.bin
+	cp build/rosetta_xmas.bin rosetta_xmas.bin
 
-test: rom
-	@cmp build/rosetta.bin rosetta.bin || { echo "run make image"; exit 1; }
+check: rom
+	@cmp build/rosetta_xmas.bin rosetta_xmas.bin || \
+	    { echo "run make image"; exit 1; }
+
+test: check
 	python3 test/run.py
 	python3 test/tune.py
 	python3 test/drive.py
@@ -28,4 +31,4 @@ publish: page
 clean:
 	rm -rf build
 
-.PHONY: rom image test page publish clean
+.PHONY: rom image check test page publish clean

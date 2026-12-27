@@ -1,6 +1,6 @@
 # Rosetta ROM
 
-A single 8KB ROM image that boots in place of the system ROM on 40 machines,
+A single 8KB ROM image that boots in place of the system ROM on 41 machines,
 from a ZX81 to an Amiga. They span twelve CPU families: Z80, 8085, 6502, 6803,
 6809, 68000, 8088, PDP-11, TMS9900, 1802, F8 and 2650.
 
@@ -73,6 +73,7 @@ assembled once for each CPU, and assembly stops if the results differ.
 | Apple II Plus | 6502 | Four 2KB |
 | Apple IIe | 6502 | One 8KB |
 | BBC Micro | 6502 | 16KB, image repeated |
+| BBC Master | 65C12 | 128KB, image repeated |
 | Tandy MC-10, Matra Alice | 6803 | One 8KB |
 | TRS-80 Color Computer | 6809E | One 8KB |
 | Dragon 32 | 6809E | One 8KB |
@@ -91,15 +92,15 @@ assembled once for each CPU, and assembly stops if the results differ.
 
 ## Building
 
-[`rosetta.bin`](rosetta.bin) is the built image. Building it from source
+[`rosetta_xmas.bin`](rosetta_xmas.bin) is the built image. Building it from source
 requires Python 3:
 
 ```
 make
 ```
 
-- `build/rosetta.bin` is the image. `make image` copies it to `rosetta.bin`.
-- `build/rosetta_amiga_512k.bin` is the [Amiga version](#amiga).
+- `build/rosetta_xmas.bin` is the image. `make image` copies it to `rosetta_xmas.bin`.
+- `build/rosetta_xmas_amiga_512k.bin` is the [Amiga version](#amiga).
 
 `python3 build.py -v` also lists the free bytes.
 
@@ -115,7 +116,7 @@ Requires MAME.
 make test
 ```
 
-- `rosetta.bin` is compared with the image built from source.
+- `rosetta_xmas.bin` is compared with the image built from source.
 - `test/run.py` boots every machine, and checks that the lights change and the
   machine doesn't restart.
 - `test/tune.py` records every machine with sound and compares the notes with
@@ -138,14 +139,14 @@ Set `ROSETTA_DUMPS` to the directories containing them, separated by colons.
 For a C64's kernal socket:
 
 ```
-onerom program --slot file=rosetta.bin,type=2364,cs1=active-low
+onerom program --slot file=rosetta_xmas.bin,type=2364,cs1=active-low
 ```
 
 For a shortboard C64's combined BASIC and kernal socket, repeating the image to
 fill 16KB:
 
 ```
-onerom program --slot file=rosetta.bin,type=23128,cs1=active-low,cs2=active-low,cs3=active-high,size-handling=duplicate
+onerom program --slot file=rosetta_xmas.bin,type=23128,cs1=active-low,cs2=active-low,cs3=active-high,size-handling=duplicate
 ```
 
 Other machines use the ROM type and chip selects of the ROM being replaced.
@@ -155,7 +156,7 @@ Other machines use the ROM type and chip selects of the ROM being replaced.
 For a 512KB Kickstart socket on a 16-bit Amiga, after running `make`:
 
 ```
-onerom program --slot file=build/rosetta_amiga_512k.bin,type=27c400,transform=swap_bytes
+onerom program --slot file=build/rosetta_xmas_amiga_512k.bin,type=27c400,transform=swap_bytes
 ```
 
 The file is the image repeated 64 times, with the start address in the first

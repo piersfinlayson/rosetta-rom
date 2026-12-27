@@ -57,6 +57,10 @@ MACHINES = {
                     roms={"342-0134-a.64": whole,
                           "342-0133-a.chr": fixed(apple2e_font(FONT))}),
     "bbc": dict(system="bbcb", roms={"os12.rom": repeat(2)}),
+    # FE34 is undefined at power-on. This value hides the I/O and displays the
+    # wrong memory.
+    "bbcm": dict(system="bbcm", roms={"mos320.ic24": repeat(16)},
+                 poke="fe34=41"),
     "mc10": dict(system="mc10", roms={"mc10.rom": whole}),
     "coco": dict(system="coco", roms={"bas12.rom": whole}),
     "dragon": dict(system="dragon32",
@@ -122,7 +126,7 @@ BOTH = "c000-ffff"
 MAPPED = {
     "spectrum": "0-3fff", "c64": HIGH, "vic20": HIGH, "vic20p": HIGH,
     "plus4": BOTH, "c16": BOTH, "atari": BOTH, "atari800": HIGH,
-    "apple2e": HIGH, "apple2p": HIGH, "bbc": BOTH, "mc10": HIGH,
+    "apple2e": HIGH, "apple2p": HIGH, "bbc": BOTH, "bbcm": BOTH, "mc10": HIGH,
     "alice": HIGH, "coco": "a000-bfff ffe0-ffff",
     "dragon": "a000-bfff ffe0-ffff", "mo5": BOTH, "vectrex": HIGH,
     "pc": "fe000-fffff", "pc_mda": "fe000-fffff", "xt": "f8000-fffff",
@@ -159,6 +163,7 @@ ABOUT = {
     "apple2p": ("Apple II Plus", "6502", "6502", "four 2KB ROMs"),
     "apple2e": ("Apple IIe", "6502", "6502", WHOLE),
     "bbc": ("BBC Micro", "6502", "6502", "16KB ROM, image repeated"),
+    "bbcm": ("BBC Master", "6502", "65C12", "128KB ROM, image repeated"),
     "mc10": ("Tandy MC-10", "6803", "6803", WHOLE),
     "alice": ("Matra Alice", "6803", "6803", WHOLE),
     "coco": ("TRS-80 Color Computer", "6809", "6809E", WHOLE),

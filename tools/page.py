@@ -46,7 +46,7 @@ VIEWS = [
 
 
 def main():
-    image = (ROOT / "build" / "rosetta.bin").read_bytes()
+    image = (ROOT / "build" / "rosetta_xmas.bin").read_bytes()
     reads = json.loads((ROOT / "build" / "reads.json").read_text())
     machines = []
     for name, (title, family, cpu, seen) in ABOUT.items():

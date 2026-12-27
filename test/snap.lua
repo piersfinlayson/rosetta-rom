@@ -1,7 +1,21 @@
 -- Take snapshots of the main screen and count restarts. SNAP_RESET is the
 -- address SNAP_CPU reads first after a reset.
--- The snapshots span more than the tune's longest note so at least one beat
--- falls among them.
+
+-- SNAP_POKE is an address and the value it holds at power-on. MAME runs this
+-- script again after the reset and before the CPU starts.
+local address, value = os.getenv("SNAP_POKE"):match("(%x+)=(%x+)")
+if address then
+  if not snap_restarted then
+    snap_restarted = true
+    manager.machine:soft_reset()
+    return
+  end
+  manager.machine.devices[os.getenv("SNAP_CPU")].spaces["program"]:write_u8(
+    tonumber(address, 16), tonumber(value, 16))
+end
+
+-- These span more than the tune's longest note so at least one beat falls among
+-- them.
 local shots = { 6.0, 6.2, 6.4, 6.6, 6.8, 7.0, 7.2, 7.4 }
 local index = 1
 local restarts = 0

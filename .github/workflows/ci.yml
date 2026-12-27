@@ -1,0 +1,75 @@
+name: CI
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['**']
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'gallery.png'
+  pull_request:
+    branches: [ main ]
+    paths-ignore:
+      - '**.md'
+      - 'LICENSE'
+      - 'gallery.png'
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Build the image and compare it with the repository's
+      run: make check
+
+    - name: Upload the image
+      uses: actions/upload-artifact@v7
+      with:
+        name: image
+        path: build/*.bin
+
+  # MAME's ROM file names change between versions and Ubuntu's MAME is older
+  # than the one the tests are written for, so this runs on macOS.
+  test:
+    name: Test
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v7
+
+    - name: Install MAME
+      run: brew install mame
+
+    # The two chips the tests can't replace with blank files.
+    - name: Fetch the C64 PLA and Amiga 600 keyboard controller
+      run: |
+        dumps="$RUNNER_TEMP/dumps"
+        mkdir -p "$dumps"
+        curl -sSfLo "$RUNNER_TEMP/c64.zip" \
+          https://raw.githubusercontent.com/piersfinlayson/RetroLibre/master/roms/bios/c64.zip
+        unzip -qoj "$RUNNER_TEMP/c64.zip" 906114-01.u17 -d "$dumps"
+        curl -sSfLo "$dumps/6570-036" \
+          https://raw.githubusercontent.com/Abdess/retrobios/f51802ab31570675f8a5fd1d846b79d869538075/bios/Commodore/Amiga/6570-036.rom
+        cd "$dumps"
+        shasum -a 1 -c - <<'EOF'
+        efb315f560b6f72444b8f0b2ca4b0ccbcd144a1b  906114-01.u17
+        83b21d0c8b93fc9b9b3b287fde4ec8f3badac5a2  6570-036
+        EOF
+        echo "ROSETTA_DUMPS=$dumps" >> "$GITHUB_ENV"
+
+    - name: Boot every machine
+      run: make test
+
+    - name: Upload the logs and snapshots
+      if: failure()
+      uses: actions/upload-artifact@v7
+      with:
+        name: failure
+        path: |
+          build/test/**/log.txt
+          build/test/**/*.png
